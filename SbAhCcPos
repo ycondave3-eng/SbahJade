@@ -1,0 +1,328 @@
+--====================================================--
+-- BEST CHEAT - FULL TABLE + SOURCE (GITHUB READY)
+--====================================================--
+
+getgenv().Config = {
+
+    General = {
+        LicenseKey = '',
+        Intro = true,
+        Sync = true,
+        Panic = {
+            Enabled = true,
+            DisableAimAssist = true,
+            DisableSilentAim = true,
+            DisableTriggerBot = true,
+            DisableVisuals = true,
+            DisablePlayerMods = true
+        }
+    },
+
+    Keybinds = {
+        AimAssist = "C",
+        SilentAim = "Q",
+        TriggerBotTarget = "V",
+        TriggerBotActivate = "MouseButton1",
+        Speed = "T",
+        InventorySorter = "F2",
+        Panic = "L"
+    },
+
+    SilentAim = {
+        Enabled = true,
+        TargetMode = "Target",
+        HitPart = "HumanoidRootPart, Head",
+        FOV = { Value = 65, Visualize = false },
+        Prediction = { Enabled = false, X = 0.12, Y = 0.12, Z = 0.12 },
+        AntiCurve = { Enabled = false, Mode = "Angles", MaxAngle = 7, DistanceThreshold = 65 }
+    },
+
+    AimAssist = {
+        Enabled = true,
+        Mode = "Camera",
+        HitPart = "Closest Point",
+        CameraModes = { ShiftLocked = true, ThirdPerson = true, FirstPerson = true },
+        Smoothing = { X = 0.066, Y = 0.066, Z = 0.066 },
+        FOV = { Value = 85, Visualize = false }
+    },
+
+    TriggerBot = {
+        Enabled = true,
+        Mode = "Toggle",
+        TargetMode = "FOV",
+        Cooldown = 0,
+        Prediction = { Enabled = false, X = 0, Y = 0, Z = 0 },
+        FOV = { Value = 65, Visualize = false }
+    },
+
+    PlayerMods = {
+        Movement = { Enabled = true, Speed = 5, NoJumpCooldown = false, NoSlowdowns = false },
+        InventorySorter = {
+            Enabled = true,
+            SortFood = true,
+            Order = { "[Double-Barrel SG]", "[Revolver]", "[TacticalShotgun]", "[Knife]" }
+        }
+    },
+
+    Visuals = {
+
+        ESP = {
+            Enabled = true,
+            Box = false,
+            Tracer = true,
+            Name = true
+        },
+
+        Chams = {
+            Enabled = false,
+            Color = {1,0,0}
+        },
+
+        FOVCircle = {
+            Enabled = true,
+            Radius = 65,
+            Thickness = 2,
+            Color = {0,1,0}
+        },
+
+        LootESP = {
+            Enabled = true,
+            ShowName = true,
+            Color = {1,1,0}
+        },
+
+        AimViewer = {
+            Enabled = true,
+            Type = "Circle",
+            Size = 10,
+            Color = {0,1,1},
+            Thickness = 2,
+            ShowTargetName = true,
+            ShowDistance = true,
+
+            -- A I M V I E W E R   S K I N S
+            Skins = {
+                ["Galaxy"] = { Size = 12, Color = {0.4,0,1}, Thickness = 3 },
+                ["Inferno"] = { Size = 12, Color = {1,0.3,0}, Thickness = 3 },
+                ["Matrix"] = { Size = 11, Color = {0,1,0.3}, Thickness = 2 },
+                ["Golden Age"] = { Size = 13, Color = {1,0.9,0.2}, Thickness = 3 }
+            },
+
+            SelectedSkin = "Galaxy"
+        }
+    },
+
+    GunMods = {
+        SpreadModifier = { Enabled = true, Value = 0.8, Randomize = { Enabled = false, Value = 0.1 } },
+        DoubleTap = { Enabled = false }
+    },
+
+    SkinChanger = {
+        Enabled = true,
+        Skins = { "Galaxy", "Matrix", "Inferno", "Golden Age" }
+    },
+
+    Conditions = {
+        PlayerProtected = true,
+        PlayerVisible = true,
+        PlayerGrabbed = true,
+        PlayerKnocked = true,
+        PlayerMoving = false,
+        ToolEquipped = false
+    },
+
+    SupportedGames = {
+        ["AR Hood"] = true,
+        ["Zee Hood"] = true,
+        ["Dee Hood"] = true,
+        ["Hood Customs"] = true,
+        ["Dea Hood"] = true,
+        ["Zee Hood Hood"] = true
+    }
+}
+
+--------------------------------------------------------
+--                   S O U R C E
+--------------------------------------------------------
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+local RS = game:GetService("RunService")
+
+local function CanShootTarget(target)
+    if not target then return false end
+    local conditions = getgenv().Config.Conditions
+    return conditions.PlayerVisible and not conditions.PlayerProtected
+end
+
+local function AimAt(target)
+    if getgenv().Config.AimAssist.Enabled and CanShootTarget(target) then
+        local cam = workspace.CurrentCamera
+        local hp = getgenv().Config.AimAssist.HitPart
+        local part = target:FindFirstChild(hp) or target:FindFirstChild("HumanoidRootPart")
+        if part then cam.CFrame = CFrame.new(cam.CFrame.Position, part.Position) end
+    end
+end
+
+local function TriggerBot(target)
+    if getgenv().Config.TriggerBot.Enabled and CanShootTarget(target) then
+        print("TriggerBot fired at", target.Name)
+    end
+end
+
+local function ApplyAimViewerSkin()
+    local cfg = getgenv().Config.Visuals.AimViewer
+    local skin = cfg.Skins[cfg.SelectedSkin]
+    if skin then
+        cfg.Size = skin.Size
+        cfg.Color = skin.Color
+        cfg.Thickness = skin.Thickness
+    end
+end
+
+ApplyAimViewerSkin()
+
+local function CreateVisuals(player)
+    if getgenv().Config.Visuals.ESP.Enabled then
+        print("ESP enabled for", player.Name)
+    end
+    if getgenv().Config.Visuals.AimViewer.Enabled then
+        print("AimViewer active for", player.Name)
+    end
+end
+
+RS.RenderStepped:Connect(function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            AimAt(plr.Character)
+            TriggerBot(plr.Character)
+            CreateVisuals(plr)
+        end
+    end
+end)
+
+print("BEST CHEAT Loaded Successfully.")
+etgenv().UsedAdonisBypass = true 
+
+local oldfunction; 
+oldfunction = hookfunction(debug.info, function(...)
+	local args = {...}
+	if (args[1] == 2 and args[2] == "f") then
+		return nil
+	else
+		return oldfunction(...);
+	end
+end);
+
+repeat task.wait(0.1) until game:IsLoaded()
+
+for Index, Data in next, getgc() do
+	pcall(function()
+		local info = debug.getinfo(Data)
+		local up = debug.getconstants(Data)
+		if typeof(Data) == "function" and info.name == "Immutable" then
+			hookfunction(Data, function()
+				return nil
+			end)
+		elseif typeof(Data) == "function" and table.find(up, "MethodError") and table.find(up, "ServerError") and table.find(up, "ReadError") then
+			hookfunction(v, function()
+				return nil
+			end)
+		elseif typeof(Data) == "function" and table.find(up, "Disconnected from server") then
+			hookfunction(v, function()
+				return nil
+			end)
+		elseif typeof(Data) == "function" and table.find(up, "fakePlayer") then
+			hookfunction(v, function()
+				return nil
+			end)
+		elseif typeof(Data) == "function" and table.find(up, "Tampering with Client [read rt0001]") and table.find(up, "ReadError") and table.find(up, "Potentially dangerous index") then
+			hookfunction(v, function()
+				return nil
+			end)
+		end
+	end)
+end
+
+local LocalPlayer = game.Players.LocalPlayer
+local oldhmmi
+local oldhmmnc
+oldhmmi = hookmetamethod(game, "__index", function(self, method)
+	if self == LocalPlayer and method:lower() == "kick" then
+		return function()
+			--print("lol dumb adonis")
+		end
+	end
+	return oldhmmi(self, method)
+end)
+oldhmmnc = hookmetamethod(game, "__namecall", function(self, ...)
+	if self == LocalPlayer and getnamecallmethod():lower() == "kick" then
+		return
+	end
+	return oldhmmnc(self, ...)
+end)
+
+function findRemoteEventWithFunction(parent)
+	-- Iterate through all the children of the parent
+	for _, child in ipairs(parent:GetChildren()) do
+		-- Check if the child is a RemoteEvent
+		if child:IsA("RemoteEvent") then
+			-- Iterate through all the children of the RemoteEvent
+			for _, grandchild in ipairs(child:GetChildren()) do
+				-- Check if the grandchild is a RemoteFunction named "__function"
+				if grandchild:IsA("RemoteFunction") and grandchild.Name == "__FUNCTION" then
+					-- Return the RemoteEvent if found
+					return child
+				end
+			end
+		end
+	end
+	-- Return nil if no such RemoteEvent is found
+	return nil
+end
+
+local rf = findRemoteEventWithFunction(game:GetService("ReplicatedStorage"))
+local ofunc
+ofunc = hookfunction(rf.FireServer, function (...)
+	local args = {...}
+	if args[2] == "BadMemes" or table.find(args,"kick") then
+		--print("blocked adonis rcall")
+		return nil
+	end
+	--print(...)
+	return ofunc(...)
+end)
+local foundfunc = nil
+local foundtable1 = nil
+local foundtable2 = nil
+while getgenv().UsedAdonisBypass do
+    if foundfunc == nil then
+        for Index, Data in next, getgc(false) do
+            pcall(function()
+                local info
+                if type(Data) == "function" then
+                    info = debug.getinfo(Data)
+                end
+                if foundfunc == nil and type(Data) == "function" and info.name == "Send" and islclosure(Data) then
+                    foundfunc = Data
+                end
+            end)
+        end
+        for Index, Data in next, getgc(true) do
+            pcall(function()
+                if foundfunc ~= nil and type(Data) == "table" and Data.CheckClient and Data.Returnables and Data.Send == foundfunc then
+                    --print("Remote: " .. tostring(Data))
+                    foundtable1 = Data
+                end
+                if type(Data) == "table" and Data.Remote and Data.DepsName then
+                    --print("Client: " .. tostring(Data))
+                    foundtable2 = Data
+                end
+            end)
+        end
+    else
+        foundfunc("ClientCheck", {Sent = foundtable1.Sent or 0, Received = foundtable1.Received}, foundtable2.DepsName)
+    end
+    task.wait(10)
+end
